@@ -1,0 +1,66 @@
+{
+  "_note": "SYNTHETIC configuration for parser tests only. The employees and targets here are placeholders: real employees, real WhatsApp display names/usernames/phones and real page aliases must come from Tony's dashboard setup. Nothing in this file describes a real person.",
+  "phrases": [
+    "#تقرير",
+    "تقرير",
+    "التقرير اليومي",
+    "تقرير الشغل",
+    "Daily Report"
+  ],
+  "employees": [
+    {
+      "id": "emp-1",
+      "display_name": "~ مستخدم تجريبي 🦈",
+      "username": "@user1",
+      "phone": "+201000000001",
+      "registered_name": "Tester"
+    },
+    {
+      "id": "emp-2",
+      "display_name": "Tester Two",
+      "username": "@user2",
+      "phone": null,
+      "registered_name": "Tester Two"
+    },
+    {
+      "id": "emp-3",
+      "display_name": "Tester Three",
+      "username": null,
+      "phone": "+201000000003",
+      "registered_name": "Tester Three"
+    }
+  ],
+  "targets": [
+    {
+      "id": "fb-page-a",
+      "platform": "facebook",
+      "name": "Alpha Page Official",
+      "aliases": [
+        "أحمد تجريبي",
+        "احمد تجريبي",
+        "AlphaOfficial"
+      ]
+    },
+    {
+      "id": "fb-page-b",
+      "platform": "facebook",
+      "name": "Beta Page",
+      "aliases": [
+        "باء تجريبي"
+      ]
+    },
+    {
+      "id": "yt-page-a",
+      "platform": "youtube",
+      "name": "Alpha Page",
+      "aliases": [
+        "قناة أحمد تجريبي",
+        "أحمد تجريبي يوتيوب"
+      ]
+    }
+  ],
+  "timezone": "Africa/Cairo",
+  "shift_start_hour": 17,
+  "shift_end_hour": 11,
+  "collection_hour": 11
+}
