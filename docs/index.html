@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام مراجعة الجودة — نسخة تجريبية</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--line:#e3e3df;--ink:#1a1a1a;--muted:#6b6b66;--ok:#1f7a4d;--bad:#a8231f;--warn:#8a5a00;--accent:#1f4e8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DejaVu Sans","Segoe UI",Tahoma,Arial,sans-serif;font-size:14px;line-height:1.7}
+header{background:#111;color:#fff;padding:10px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header .tag{background:#8a5a00;color:#fff;padding:2px 10px;border-radius:12px;font-size:12px}
+nav{display:flex;gap:6px;padding:10px 18px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;color:var(--ink)}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:14px 18px 60px;max-width:1150px}
+h1{font-size:19px;margin:6px 0 2px}
+h2{font-size:16px;margin:22px 0 8px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+.banner{background:#fff4d6;border:1px solid #e6c979;color:#5a4300;padding:10px 14px;border-radius:10px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:9px 11px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f0f0ec;font-weight:600;font-size:13px}
+tr:last-child td{border-bottom:none}
+.mono{font-family:"DejaVu Sans Mono",monospace;direction:ltr;display:inline-block}
+.pill{display:inline-block;padding:1px 9px;border-radius:11px;font-size:12px;border:1px solid}
+.ok{color:var(--ok);border-color:#bfe0cd;background:#eef8f1}
+.bad{color:var(--bad);border-color:#eec7c5;background:#fdeeed}
+.warn{color:var(--warn);border-color:#ecd9a8;background:#fdf6e3}
+.mut{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card .n{font-size:22px;font-weight:700}
+.card .l{color:var(--muted);font-size:12px}
+.section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.section .k{color:var(--muted);font-size:12px}
+button.act{border:1px solid var(--line);background:#fbfbf9;padding:5px 12px;border-radius:8px;font:inherit;cursor:pointer}
+footer{color:var(--muted);font-size:12px;padding:0 18px 30px}
+</style>
+</head>
+<body>
+<header>
+  <strong>نظام مراجعة الجودة — فريق السوشيال ميديا</strong>
+  <span class="tag">نسخة تجريبية</span>
+</header>
+<nav id="nav"></nav>
+<main>
+  <div class="banner">
+    <strong>دي نسخة تجريبية للعرض بس.</strong>
+    كل الأسماء والصفحات والأرقام والكابشنات اللي في الصفحة دي <strong>وهمية ومكتوبة للعرض</strong>، ومش بيانات حقيقية ولا قراءات من فيسبوك أو واتساب.
+    النسخة الحقيقية بتشتغل على سيرفر خاص وبتقرا من المصادر الحقيقية.
+  </div>
+  <div id="view"></div>
+</main>
+<footer>نسخة تجريبية ثابتة — مفيش أي اتصال بقاعدة بيانات أو مصدر خارجي. الأزرار للعرض فقط.</footer>
+<script>
+const EMP = [
+  {id:"emp-1", name:"موظف ١ (مثال)", user:"@demo_user_1", role:"مسؤول صفحات"},
+  {id:"emp-2", name:"موظف ٢ (مثال)", user:"@demo_user_2", role:"مسؤول صفحات"},
+  {id:"emp-3", name:"موظف ٣ (مثال)", user:"@demo_user_3", role:"مسؤول قناة"}
+];
+const PAGES = [
+  {id:"fb-a", name:"صفحة ألف (مثال)", platform:"فيسبوك", emp:"emp-1"},
+  {id:"fb-b", name:"صفحة باء (مثال)", platform:"فيسبوك", emp:"emp-2"},
+  {id:"yt-c", name:"قناة جيم (مثال)", platform:"يوتيوب", emp:"emp-3"}
+];
+const DAY = {
+  date:"2026-12-11",
+  window:"من 17:00 يوم 2026-12-10 لحد 11:00 يوم 2026-12-11",
+  frozen:true,
+  rows:[
+    {emp:"emp-1", page:"fb-a", reported:{short:2,long:1}, actual:{short:2,long:1}, status:"مطابق", note:"", evidence:""},
+    {emp:"emp-2", page:"fb-b", reported:{short:1,long:1}, actual:{short:1,long:0}, status:"فرق", note:"قال فيديو طويل واحد، والنشر الفعلي مفيش طويل", evidence:"https://example.invalid/reel/demo"},
+    {emp:"emp-3", page:"yt-c", reported:null, actual:null, status:"مراجعة بشرية", note:"الرسالة مفيهاش تاريخ مكتوب، فمش بنستنتج التاريخ من وقت الإرسال", evidence:""}
+  ]
+};
+const CAPTIONS = [
+  {page:"صفحة ألف (مثال)", when:"2026-12-10 21:10", caption:"عرض الشتاء بدأ النهاردة على كل المنتجات", verdict:"سليم", part:"—", reason:"مفيش أي جزء بيخالف سياسة", policy:"—"},
+  {page:"صفحة باء (مثال)", when:"2026-12-10 22:35", caption:"الناس دي كلها مش فاهمة حاجة 😂", verdict:"خطر", part:"الناس دي كلها", reason:"تعميم سلبي على مجموعة من الناس", policy:"سياسة فيسبوك للخطاب المحظور — الهجوم على مجموعة"},
+  {page:"قناة جيم (مثال)", when:"2026-12-10 20:02", caption:"اسمع الفيديو ده قبل ما تشتري", verdict:"سليم", part:"—", reason:"مفيش أي جزء بيخالف سياسة", policy:"—"}
+];
+const JOBS = [
+  {name:"reports_collection", label:"تجميع تقارير الموظفين", sched:"كل يوم 11:00", last:"2026-12-11 11:00:03", dur:"12 ثانية", status:"نجح", steps:"قراءة الرسائل 3 · اعتماد 2 · تجميد اليوم · مقارنة 2 صفحة"},
+  {name:"captions", label:"مراجعة الكابشنات", sched:"كل 120 دقيقة", last:"2026-12-11 11:25:40", dur:"8 ثواني", status:"نجح", steps:"3 منشورات · 3 أحكام · 1 خطر"},
+  {name:"tags", label:"فحص تاجات يوتيوب", sched:"كل يوم 12:30", last:"2026-12-11 12:30:02", dur:"1 ثانية", status:"فشل", steps:"فحص التاجات محتاج جلسة Google — مش متاح دلوقتي"}
+];
+const SETTINGS = [
+  ["ساعة تجميع التقارير", "11"],["بداية الشيفت", "17"],["نهاية الشيفت", "11"],
+  ["مراجعة الكابشن كل كام دقيقة", "120"],["فاصل مراجعة الكابشنات (ساعة)", "1"],
+  ["وقت فحص التاجات", "12:30"],["حد الفيديو الطويل (ثانية)", "90"],["أقصى عمر للمهمة (دقيقة)", "10"]
+];
+const TABS=[["day","اليوم"],["captions","الكابشنات"],["queue","الطابور والمهام"],["employees","الموظفين والصفحات"],["settings","الإعدادات"],["youtube","يوتيوب"]];
+let tab="day";
+const name=e=>EMP.find(x=>x.id===e).name;
+const page=p=>PAGES.find(x=>x.id===p).name;
+function pill(t){const c=t==="مطابق"||t==="سليم"||t==="نجح"?"ok":(t==="فرق"||t==="خطر"||t==="فشل"?"bad":"warn");return `<span class="pill ${c}">${t}</span>`}
+function counts(c){return c?`قصير ${c.short} · طويل ${c.long}`:`<span class="mut">غير متاح</span>`}
+function renderDay(){
+  const rows=DAY.rows.map(r=>`<tr>
+    <td>${name(r.emp)}</td><td>${page(r.page)}</td>
+    <td>${r.reported?counts(r.reported):'<span class="mut">غير متاح</span>'}</td>
+    <td>${r.actual?counts(r.actual):'<span class="mut">غير متاح</span>'}</td>
+    <td>${pill(r.status)}</td>
+    <td>${r.note||'<span class="mut">—</span>'}</td>
+    <td>${r.evidence?`<a href="#" onclick="return false" class="mono">الدليل</a>`:'<span class="mut">—</span>'}</td></tr>`).join("");
+  return `<h1>تقارير يوم ${DAY.date}</h1>
+  <div class="sub">نافذة الشيفت: ${DAY.window} · اليوم ${DAY.frozen?'مقفول':'مفتوح'}</div>
+  <div class="cards">
+    <div class="card"><div class="n">3</div><div class="l">رسائل فيها كلمة تقرير</div></div>
+    <div class="card"><div class="n">2</div><div class="l">تقارير صحيحة اتقبلت</div></div>
+    <div class="card"><div class="n">1</div><div class="l">فرق بين المُعلن والفعلي</div></div>
+    <div class="card"><div class="n">1</div><div class="l">رايح مراجعة بشرية</div></div>
+  </div>
+  <h2>المقارنة</h2>
+  <table><thead><tr><th>الموظف</th><th>الصفحة</th><th>اللي قاله</th><th>النشر الفعلي</th><th>الحالة</th><th>ملاحظة</th><th>الدليل</th></tr></thead><tbody>${rows}</tbody></table>
+  <h2>قواعد ظاهرة في الصفحة</h2>
+  <div class="section"><div class="k">الرسالة اللي مفيهاش تاريخ مكتوب بتروح مراجعة بشرية، ووقت الإرسال مش بديل عن التاريخ. التقرير المتأخر بعد الموعد النهائي مش بيتحسب، واليوم المقفول مش بيتفتح تاني. أي رقم مش متجمع بيظهر «غير متاح» ومش بيتحسب صفر.</div></div>`;
+}
+function renderCaptions(){
+  const rows=CAPTIONS.map(c=>`<tr><td>${c.page}</td><td class="mono">${c.when}</td><td>${c.caption}</td><td>${pill(c.verdict)}</td><td>${c.part}</td><td>${c.reason}</td><td>${c.policy}</td></tr>`).join("");
+  return `<h1>مراجعة الكابشنات</h1>
+  <div class="sub">لكل منشور: حكم + الجزء الخطر بالنص الحرفي + السبب + السياسة. مفيش بدائل ومفيش إعادة صياغة. المراجعات القديمة بتتحفظ وما بتتمسحش.</div>
+  <table><thead><tr><th>الصفحة</th><th>الوقت</th><th>الكابشن</th><th>الحكم</th><th>الجزء الخطر</th><th>السبب</th><th>السياسة</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function renderQueue(){
+  const rows=JOBS.map(j=>`<tr><td class="mono">${j.name}</td><td>${j.label}</td><td>${j.sched}</td><td class="mono">${j.last}</td><td>${j.dur}</td><td>${pill(j.status)}</td><td>${j.steps}</td><td><button class="act" onclick="alert('في النسخة الحقيقية المهمة بتشتغل فوراً وتسجل وقت البداية والنهاية.')">شغّل الآن</button></td></tr>`).join("");
+  return `<h1>الطابور والمهام</h1>
+  <div class="sub">ثلاث مهام مستقلة، كل واحدة بموعد قابل للتعديل، وكل تشغيل بيسجل وقت البداية والنهاية والحالة وخطوات كل مرحلة.</div>
+  <table><thead><tr><th>المهمة</th><th>الوصف</th><th>الموعد</th><th>آخر تشغيل</th><th>المدة</th><th>الحالة</th><th>الخطوات</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+  <h2>ملاحظة على مهمة التاجات</h2>
+  <div class="section"><div class="k">فحص تاجات يوتيوب محتاج جلسة حساب Google بصلاحية على القنوات، ولسه مش موصول، فالمهمة بتفشل برسالة واضحة بدل ما تدّعي إنها نجحت.</div></div>`;
+}
+function renderEmployees(){
+  const rows=PAGES.map(p=>`<tr><td>${p.name}</td><td>${p.platform}</td><td>${name(p.emp)}</td></tr>`).join("");
+  const emps=EMP.map(e=>`<tr><td>${e.name}</td><td class="mono">${e.user}</td><td>${e.role}</td><td>${PAGES.filter(p=>p.emp===e.id).length}</td></tr>`).join("");
+  return `<h1>الموظفين والصفحات</h1>
+  <div class="sub">كل موظف ليه يوزرنيم واتساب، وكل صفحة أو قناة ليها موظف مسؤول. ده اللي بيخلي النظام يعرف مين صاحب التقرير.</div>
+  <h2>الموظفين</h2><table><thead><tr><th>الاسم</th><th>يوزرنيم واتساب</th><th>الدور</th><th>عدد الصفحات</th></tr></thead><tbody>${emps}</tbody></table>
+  <h2>الصفحات والقنوات</h2><table><thead><tr><th>الاسم</th><th>المنصة</th><th>الموظف المسؤول</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function renderSettings(){
+  const rows=SETTINGS.map(s=>`<tr><td>${s[0]}</td><td class="mono">${s[1]}</td></tr>`).join("");
+  return `<h1>الإعدادات</h1>
+  <div class="sub">كل قاعدة وكل موعد قابل للتعديل من الشاشة، من غير ما تلمس كود.</div>
+  <table><thead><tr><th>الإعداد</th><th>القيمة الحالية</th></tr></thead><tbody>${rows}</tbody></table>
+  <h2>بيانات الدخول</h2>
+  <div class="section"><div class="k">التوكن ومعرّف جروب التقارير مش بيظهروا على شاشة الإعدادات خالص. صفحة منفصلة، والقيم متخفية بآخر ٤ حروف بس، وفيه زرار توليد توكن جديد يلغي القديم.</div>
+  <div style="margin-top:8px">التوكن الحالي: <span class="mono">••••••••Xy7Q</span> &nbsp; معرّف الجروب: <span class="mono">••••••••aag</span></div></div>`;
+}
+function renderYoutube(){
+  return `<h1>يوتيوب</h1>
+  <div class="banner" style="margin-top:0">الكود مبني، والفحص مقفول لحد ما يتوصل حساب Google بصلاحية على القنوات.</div>
+  <table><thead><tr><th>القناة</th><th>التاجات</th><th>البلاي ليست</th><th>الحالة</th></tr></thead><tbody>
+  <tr><td>قناة جيم (مثال)</td><td><span class="mut">غير متاح</span></td><td><span class="mut">غير متاح</span></td><td>${pill("فشل")} <span class="mut">محتاج جلسة Google</span></td></tr>
+  </tbody></table>
+  <div class="section" style="margin-top:12px"><div class="k">أي حقل مش مقروء بيتسجل «غير متاح» بسببه، ومش صفر ومش خطأ على الموظف.</div></div>`;
+}
+function draw(){
+  document.getElementById("nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
+  const v={day:renderDay,captions:renderCaptions,queue:renderQueue,employees:renderEmployees,settings:renderSettings,youtube:renderYoutube}[tab];
+  document.getElementById("view").innerHTML=v();
+}
+function go(t){tab=t;draw();window.scrollTo(0,0)}
+draw();
+</script>
+</body>
+</html>
