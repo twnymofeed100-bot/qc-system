@@ -1,0 +1,11 @@
+# لا ترفع أي سر أو بيانات حقيقية
+qc.env
+*.env
+*.db
+*.sqlite
+*.sqlite3
+data.js
+exports/
+__pycache__/
+*.pyc
+.DS_Store
